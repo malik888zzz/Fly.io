@@ -15,17 +15,13 @@ wss.on("connection", (ws) => {
     try {
       const msg = JSON.parse(raw.toString());
       if (msg.type === "auth") {
-        ws.send(JSON.stringify({ type: "auth_ok", ok: true }));
+        ws.send(JSON.stringify({ type: "auth", status: "ok" }));
         return;
       }
       if (msg.type === "ping") {
         ws.send(JSON.stringify({ type: "pong" }));
-        return;
       }
-      ws.send(JSON.stringify({ type: "ack", ok: true }));
-    } catch {
-      ws.send(raw);
-    }
+    } catch (_) {}
   });
 });
 
