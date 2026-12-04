@@ -11,8 +11,21 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server });
 
 wss.on("connection", (ws) => {
-  ws.on("message", (data) => {
-    ws.send(data);
+  ws.on("message", (raw) => {
+    try {
+      const msg = JSON.parse(raw.toString());
+      if (msg.type === "auth") {
+        ws.send(JSON.stringify({ type: "auth_ok", ok: true }));
+        return;
+      }
+      if (msg.type === "ping") {
+        ws.send(JSON.stringify({ type: "pong" }));
+        return;
+      }
+      ws.send(JSON.stringify({ type: "ack", ok: true }));
+    } catch {
+      ws.send(raw);
+    }
   });
 });
 
